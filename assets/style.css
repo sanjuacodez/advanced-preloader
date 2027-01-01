@@ -47,6 +47,47 @@ text-align:center;
   display: none !important;
 }
 
+/* ---- Skip button (optional) ---- */
+#advanced-preloader .ap-skip-button,
+#preloader-preview .ap-skip-button {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  margin: 0;
+  padding: 9px 18px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+}
+#advanced-preloader .ap-skip-button[hidden] {
+  display: none;
+}
+#advanced-preloader .ap-skip-button:hover,
+#advanced-preloader .ap-skip-button:focus-visible {
+  background: rgba(128, 128, 128, 0.2);
+}
+#advanced-preloader .ap-skip-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---- Failsafe: if scripts never run, CSS still hides the overlay. ----
+   The delay is set from the settings (Maximum Wait Time + Delay + fade + 1s).
+   !important so that global animation resets (animation: none, animation-delay: -1ms)
+   cannot switch the last resort off. */
+#advanced-preloader.ap-has-failsafe {
+  animation: ap-failsafe 0.4s ease forwards !important;
+  animation-delay: var(--ap-failsafe-delay, 15s) !important;
+}
+@keyframes ap-failsafe {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
 /* ---- Built-in loaders ---- */
 #advanced-preloader,
 .ap-loader-swatch,

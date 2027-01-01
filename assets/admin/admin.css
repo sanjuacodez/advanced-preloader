@@ -49,6 +49,7 @@
   transform-origin: center center;
 }
 .preloader-preview {
+  position: relative;
   aspect-ratio: 1920 / 1080;
   display: flex;
   justify-content: center;

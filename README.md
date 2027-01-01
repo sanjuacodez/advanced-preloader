@@ -8,7 +8,7 @@ A highly customizable preloader plugin for WordPress that helps improve user exp
 **Tags:** preloader, loading, animation, UX, performance  
 **Requires at least:** WordPress 5.0  
 **Tested up to:** WordPress 7.2  
-**Stable tag:** 1.4.2  
+**Stable tag:** 1.5.0  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,11 @@ The Advanced Preloader plugin is a powerful yet simple solution for adding profe
 - Media uploader integration
 - Color picker for easy color selection
 
+### Never stuck
+- **Maximum Wait Time:** hides the preloader after 10 seconds (configurable) even if a slow script or image keeps the page from finishing
+- **CSS fallback:** still disappears if JavaScript is blocked, delayed or broken
+- **Skip button:** optional, lets visitors close the loading screen
+
 ## Installation
 
 1. Upload the plugin files to the `/wp-content/plugins/advanced-preloader` directory, or install the plugin through the WordPress plugins screen directly.
@@ -78,6 +83,12 @@ Yes! Enable the "Random Line" display mode to show a different line from your te
 4. Live Preview in Admin Panel
 
 ## Changelog
+
+### 1.5.0
+- New: Maximum Wait Time (Preloader → Animation, default 10 seconds, 0 = off) so the preloader never stays stuck when a resource on the page never finishes loading
+- New: CSS fallback that hides the preloader even when JavaScript is blocked, delayed or broken
+- New: optional Skip button, also shown in the live preview
+- Fix: hides correctly when the script runs after the page has already loaded
 
 ### 1.4.2
 - Tested with WordPress 7.2 and current PHP versions.

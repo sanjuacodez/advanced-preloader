@@ -2,8 +2,8 @@
 /*
 Plugin Name: Advanced Preloader – Loading Screen & Page Loader
 Plugin URI: https://sanjayshankar.me
-Description: A customizable preloader with built-in CSS loaders, image and text options, and display rules.
-Version: 1.4.2
+Description: A customizable preloader with built-in CSS loaders, image and text options, display rules, a Skip button and a failsafe so it never gets stuck.
+Version: 1.5.0
 Requires PHP: 7.0
 Author: Sanjay Shankar
 Author URI: https://sanjayshankar.me
@@ -42,9 +42,45 @@ function advanced_preloader_enqueue_scripts()
     if (advanced_preloader_should_display()) {
         wp_enqueue_style('advanced-preloader-style', plugin_dir_url(__FILE__) . 'assets/style.css', array(), filemtime(plugin_dir_path(__FILE__) . 'assets/style.css'), 'all');
         wp_enqueue_script('advanced-preloader-script', plugin_dir_url(__FILE__) . 'assets/script.js', array('jquery'), filemtime(plugin_dir_path(__FILE__) . 'assets/script.js'), true);
+
+        // Last resort for visitors whose scripts never run (blocked, delayed or broken): CSS hides the
+        // overlay after the maximum wait, the extra delay, the fade and a second of grace.
+        $timing = advanced_preloader_timing();
+        if ($timing['max_wait'] > 0) {
+            $seconds = number_format(($timing['max_wait'] + $timing['delay'] + $timing['speed'] + 1000) / 1000, 3, '.', '');
+            wp_add_inline_style('advanced-preloader-style', '#advanced-preloader.ap-has-failsafe{--ap-failsafe-delay:' . $seconds . 's}');
+        }
     }
 }
 add_action('wp_enqueue_scripts', 'advanced_preloader_enqueue_scripts');
+
+/**
+ * Without JavaScript the preloader could only be hidden by the CSS fallback, so do not show it at all.
+ */
+function advanced_preloader_noscript_style()
+{
+    if (advanced_preloader_should_display()) {
+        echo '<noscript><style>#advanced-preloader{display:none!important}</style></noscript>' . "\n";
+    }
+}
+add_action('wp_head', 'advanced_preloader_noscript_style', 99);
+
+/**
+ * Timing settings in milliseconds.
+ *
+ * delay:    extra time to keep the preloader once the page has loaded.
+ * speed:    length of the fade-out.
+ * max_wait: how long to wait for a slow page before hiding anyway (0 = wait for the full page load).
+ */
+function advanced_preloader_timing()
+{
+    $animation = get_option('advanced_preloader_animation', []);
+    return array(
+        'delay'    => advanced_preloader_to_ms($animation['delay_time'] ?? '0s', 0),
+        'speed'    => advanced_preloader_to_ms($animation['animation_speed'] ?? '1s', 1000),
+        'max_wait' => advanced_preloader_to_ms($animation['max_wait'] ?? '10s', 10000),
+    );
+}
 
 // Enqueue media uploader script for admin
 function advanced_preloader_admin_scripts($hook)
@@ -59,6 +95,7 @@ function advanced_preloader_admin_scripts($hook)
         // The front-end stylesheet drives the loader picker and the live preview, so they match the site exactly.
         wp_enqueue_style('advanced-preloader-style', plugin_dir_url(__FILE__) . 'assets/style.css', array(), filemtime(plugin_dir_path(__FILE__) . 'assets/style.css'), 'all');
         wp_localize_script('advanced-preloader-preview', 'advancedPreloaderAdmin', array(
+            'skipLabel' => __('Skip', 'advanced-preloader'),
             'loaders' => array_map('advanced_preloader_loader_markup', array_combine(array_keys(advanced_preloader_loader_styles()), array_keys(advanced_preloader_loader_styles()))),
         ));
     }
@@ -105,6 +142,21 @@ function advanced_preloader_sanitize_settings($input)
 
     if (isset($input['delay_time'])) {
         $sanitized_input['delay_time'] = sanitize_text_field($input['delay_time']);
+    }
+
+    if (isset($input['max_wait'])) {
+        // Same format as the other durations: "10s", "2.5s", "500ms" or a plain number of seconds. 0 turns the limit off.
+        $max_wait = trim(sanitize_text_field($input['max_wait']));
+        if (!preg_match('/^\d+(?:\.\d+)?\s*(?:ms|s)?$/i', $max_wait)) {
+            $max_wait = '10s';
+        } elseif (advanced_preloader_to_ms($max_wait, 10000) >= 60000) {
+            $max_wait = '60s'; // The longest wait that is applied.
+        }
+        $sanitized_input['max_wait'] = $max_wait;
+    }
+
+    if (isset($input['skip_button'])) {
+        $sanitized_input['skip_button'] = '1';
     }
 
     if (isset($input['custom_css'])) {
@@ -257,6 +309,8 @@ function advanced_preloader_register_settings()
     add_settings_section('advanced_preloader_animation_section', 'Animation Settings', null, 'advanced-preloader-animation');
     add_settings_field('animation_speed', 'Animation Speed', 'advanced_preloader_animation_speed_field', 'advanced-preloader-animation', 'advanced_preloader_animation_section');
     add_settings_field('delay_time', 'Delay Time', 'advanced_preloader_delay_time_field', 'advanced-preloader-animation', 'advanced_preloader_animation_section');
+    add_settings_field('max_wait', 'Maximum Wait Time', 'advanced_preloader_max_wait_field', 'advanced-preloader-animation', 'advanced_preloader_animation_section', array('label_for' => 'ap_max_wait'));
+    add_settings_field('skip_button', 'Skip Button', 'advanced_preloader_skip_button_field', 'advanced-preloader-animation', 'advanced_preloader_animation_section', array('label_for' => 'ap_skip_button'));
 
     // Display Rules
     add_settings_section('advanced_preloader_display_section', 'Display Rules', 'advanced_preloader_display_section_intro', 'advanced-preloader-display');
@@ -367,6 +421,21 @@ function advanced_preloader_delay_time_field()
     $options = get_option('advanced_preloader_animation');
     $delay = isset($options['delay_time']) ? $options['delay_time'] : '0s';
     echo '<input type="text" name="advanced_preloader_animation[delay_time]" value="' . esc_attr($delay) . '" />';
+}
+
+function advanced_preloader_max_wait_field()
+{
+    $options = get_option('advanced_preloader_animation');
+    $wait = isset($options['max_wait']) && is_scalar($options['max_wait']) ? $options['max_wait'] : '10s';
+    echo '<input type="text" name="advanced_preloader_animation[max_wait]" id="ap_max_wait" value="' . esc_attr($wait) . '" />';
+    echo '<p class="description">' . esc_html__('Hide the preloader after this long even if the page is still loading, for example because of a slow third-party script. Examples: 10s, 5s, 500ms. A plain number means seconds, the longest is 60s, and empty or invalid values use 10s. Use 0 to always wait for the full page load.', 'advanced-preloader') . '</p>';
+}
+
+function advanced_preloader_skip_button_field()
+{
+    $options = get_option('advanced_preloader_animation');
+    $enabled = !empty($options['skip_button']) ? '1' : '';
+    echo '<label><input type="checkbox" name="advanced_preloader_animation[skip_button]" id="ap_skip_button" value="1" ' . checked('1', $enabled, false) . ' /> ' . esc_html__('Show a Skip button so visitors can close the preloader', 'advanced-preloader') . '</label>';
 }
 
 /** Settings tabs, in display order. */
@@ -560,6 +629,9 @@ function advanced_preloader_should_display()
  */
 function advanced_preloader_to_ms($value, $fallback)
 {
+    if (!is_scalar($value)) {
+        return $fallback;
+    }
     $value = strtolower(trim((string) $value));
     if (!preg_match('/^(\d+(?:\.\d+)?)\s*(ms|s)?$/', $value, $m)) {
         return $fallback;
@@ -613,10 +685,14 @@ function advanced_preloader_display()
         }
     }
 
+    $timing = advanced_preloader_timing();
+    $css_classes = $layout_order . ' ap-size-' . $loader_size . ($timing['max_wait'] > 0 ? ' ap-has-failsafe' : '');
+
     $output = '<div id="advanced-preloader" role="status" aria-live="polite" aria-label="' . esc_attr__('Loading', 'advanced-preloader') . '"
-        class="' . esc_attr($layout_order . ' ap-size-' . $loader_size) . '"
-        data-delay="' . esc_attr(advanced_preloader_to_ms($animation['delay_time'] ?? '0s', 0)) . '"
-        data-animation-speed="' . esc_attr(advanced_preloader_to_ms($animation['animation_speed'] ?? '1s', 1000)) . '"
+        class="' . esc_attr($css_classes) . '"
+        data-delay="' . esc_attr($timing['delay']) . '"
+        data-animation-speed="' . esc_attr($timing['speed']) . '"
+        data-max-wait="' . esc_attr($timing['max_wait']) . '"
         data-frequency="' . esc_attr($frequency) . '"
         style="background-color: ' . esc_attr($bg_color) . '; color: ' . esc_attr($text_color) . '; --ap-loader-color: ' . esc_attr($loader_color) . ';">';
 
@@ -641,6 +717,12 @@ function advanced_preloader_display()
         }
 
         $output .= '<div class="preloader-text">' . $text_content . '</div>';
+    }
+
+    // Optional way out for visitors (also helps people who cannot wait or who need less motion).
+    // Printed hidden: script.js shows it once the click handler is attached, so it is never a dead button.
+    if (!empty($animation['skip_button'])) {
+        $output .= '<button type="button" class="ap-skip-button" hidden>' . esc_html__('Skip', 'advanced-preloader') . '</button>';
     }
 
     $output .= '</div>';

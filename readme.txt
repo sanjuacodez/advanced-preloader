@@ -4,11 +4,11 @@ Tags: preloader, loading screen, page loader, loader animation, spinner
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.4.2
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add a custom preloader or loading screen to WordPress: CSS loaders, your logo or text, and rules for where and when it shows.
+Custom preloader and loading screen for WordPress: CSS loaders, logo or text, display rules, a Skip button and a failsafe so it never gets stuck.
 
 == Description ==
 
@@ -29,12 +29,17 @@ A preloader, also called a loading screen or page loader, is an animation or mes
 
 = Key Features =
 
-* Built-in CSS Loaders (new):
+* Never stuck: failsafe and Skip button (new):
+  - Maximum Wait Time: the preloader hides after 10 seconds (you choose how long) even if a slow script, image or iframe keeps the page from finishing
+  - CSS fallback: it still disappears when JavaScript is blocked, delayed by an optimization plugin or broken
+  - Optional Skip button, so visitors can close the loading screen themselves
+
+* Built-in CSS Loaders:
   - 6 animated loaders: Spinner, Dual Ring, Bouncing Dots, Bars, Pulse and Progress Bar
   - Pick one visually, set its color and size, and optionally add text
   - Pure CSS, no image upload needed, and gentler for visitors who prefer reduced motion
 
-* Display Rules (new):
+* Display Rules:
   - Show on every page, the homepage only, only on selected pages, or everywhere except selected pages
   - Show on every page load, once per visit, or on the first visit only
   - Optionally hide it for logged-in users
@@ -82,6 +87,18 @@ Used only when an admin chooses to. Visitors never trigger them.
 
 == Frequently Asked Questions ==
 
+= Why is my WordPress preloader stuck and never goes away? =
+A preloader normally hides when your page has finished loading. If something on the page never finishes, such as a slow third-party script, a tracking pixel, an image or an embed that does not answer, the page never reports that it has loaded and the preloader stays on screen. From version 1.5.0 Advanced Preloader stops waiting after the Maximum Wait Time (10 seconds by default) and hides anyway. You can change it in Preloader → Animation → Maximum Wait Time. If a caching or optimization plugin delays JavaScript, or JavaScript is blocked, a built-in CSS fallback hides the preloader a moment after that time.
+
+= How do I add a Skip button to the loading screen? =
+Go to Preloader → Animation and tick "Show a Skip button so visitors can close the preloader". The button appears in the top right corner of the loading screen and works with the mouse and the keyboard. The live preview shows it as you tick the box.
+
+= Can I turn off the Maximum Wait Time? =
+Yes. Enter 0 in Preloader → Animation → Maximum Wait Time to always wait for the full page load, as in earlier versions. The Delay Time you set still applies after the page has loaded.
+
+= Does a preloader change my page content or affect SEO? =
+Advanced Preloader only adds an overlay on top of your page. It does not hide, replace or change your content in the page source. Because visitors wait behind it, keep the Delay Time at 0 and the Maximum Wait Time short, and show it only where it helps, for example on the homepage only.
+
 = Can I use a loader animation instead of an image? =
 Yes. Set Preloader Type to "Loader Animation" (or "Loader Animation + Text") and pick one of the six built-in loaders. Its color and size are in the Design tab.
 
@@ -114,6 +131,12 @@ Yes! Enable the "Random Line" display mode to show a different line from your te
 4. Live Preview in Admin Panel
 
 == Changelog ==
+
+= 1.5.0 =
+* New: Maximum Wait Time (Preloader → Animation). The preloader no longer stays on screen forever when a resource on the page never finishes loading. Default 10 seconds; enter 0 for the old behavior.
+* New: CSS fallback that hides the preloader even when JavaScript is blocked, delayed by an optimization plugin or broken.
+* New: optional Skip button so visitors can close the loading screen. It also counts as seen for the "once per visit" and "first visit only" rules. Shown in the live preview.
+* Fix: the preloader now also hides when the script runs after the page has already finished loading (delayed or deferred JavaScript).
 
 = 1.4.2 =
 * Tested with WordPress 7.2 and current PHP versions.
@@ -160,6 +183,9 @@ Yes! Enable the "Random Line" display mode to show a different line from your te
 * Initial release of Advanced Preloader
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+The preloader now hides after 10 seconds at most, even if the page is still loading, so it can no longer get stuck. Set Maximum Wait Time to 0 in the Animation tab to keep the old behavior. Adds an optional Skip button.
 
 = 1.4.1 =
 Adds an optional author newsletter sign-up and an optional deactivation survey. No changes to your preloader or its settings.

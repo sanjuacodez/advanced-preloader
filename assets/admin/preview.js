@@ -61,6 +61,11 @@ jQuery(document).ready(function ($) {
       })
       .append($inner);
 
+    if ($('input[name="advanced_preloader_animation[skip_button]"]').is(":checked")) {
+      const skipLabel = (window.advancedPreloaderAdmin && window.advancedPreloaderAdmin.skipLabel) || "Skip";
+      $screen.append($('<span class="ap-skip-button" aria-hidden="true"></span>').text(skipLabel));
+    }
+
     $("#preloader-preview").empty().append($screen);
 
     // Shrink the content to the frame, but keep it large enough to judge the style.
@@ -83,6 +88,7 @@ jQuery(document).ready(function ($) {
     "#ap_loader_size",
     'input[name="advanced_preloader_general[loader_style]"]',
     "#text_display_mode",
+    'input[name="advanced_preloader_animation[skip_button]"]',
   ].forEach((selector) => {
     $(document).on("change input", selector, updatePreview);
   });
