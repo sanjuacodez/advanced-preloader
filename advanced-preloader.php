@@ -3,9 +3,10 @@
 Plugin Name: Advanced Preloader
 Plugin URI: https://sanjayshankar.me
 Description: A customizable preloader with built-in CSS loaders, image and text options, and display rules.
-Version: 1.4.1
+Version: 1.4.2
 Requires PHP: 7.0
 Author: Sanjay Shankar
+Author URI: https://sanjayshankar.me
 License: GPL2
 */
 

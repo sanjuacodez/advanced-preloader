@@ -2,15 +2,17 @@
 Contributors: sanju-shankar
 Tags: preloader, loading, animation, UX, performance
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 A customizable WordPress preloader plugin that enhances user experience with beautiful loading animations while your site content loads.
 
 == Description ==
+
+Created by [Sanjay Shankar](https://sanjayshankar.me).
 
 The Advanced Preloader plugin adds customizable loading animations to your WordPress site, offering flexibility to match your design and branding needs.
 = Key Features =
@@ -100,6 +102,9 @@ Yes! Enable the "Random Line" display mode to show a different line from your te
 4. Live Preview in Admin Panel
 
 == Changelog ==
+
+= 1.4.2 =
+* Tested with WordPress 7.2 and current PHP versions.
 
 = 1.4.1 =
 * New: optional newsletter sign-up from the plugin author on the Preloader settings screen. Nothing is sent unless you click Subscribe, and closing the card hides it for 30 days.
