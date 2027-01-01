@@ -1,6 +1,6 @@
 <?php
 /*
-Plugin Name: Advanced Preloader
+Plugin Name: Advanced Preloader – Loading Screen & Page Loader
 Plugin URI: https://sanjayshankar.me
 Description: A customizable preloader with built-in CSS loaders, image and text options, and display rules.
 Version: 1.4.2

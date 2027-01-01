@@ -1,6 +1,6 @@
-=== Advanced Preloader ===
+=== Advanced Preloader – Loading Screen & Page Loader ===
 Contributors: sanju-shankar
-Tags: preloader, loading, animation, UX, performance
+Tags: preloader, loading screen, page loader, loader animation, spinner
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.0
@@ -8,13 +8,25 @@ Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A customizable WordPress preloader plugin that enhances user experience with beautiful loading animations while your site content loads.
+Add a custom preloader or loading screen to WordPress: CSS loaders, your logo or text, and rules for where and when it shows.
 
 == Description ==
 
+Advanced Preloader adds a custom preloader (a loading screen or page loader) to your WordPress site. Choose one of six built-in CSS loaders, use your own logo or image, show a message, and decide where and when it appears, all from one settings screen with a live preview.
+
 Created by [Sanjay Shankar](https://sanjayshankar.me).
 
-The Advanced Preloader plugin adds customizable loading animations to your WordPress site, offering flexibility to match your design and branding needs.
+= What is a preloader? =
+
+A preloader, also called a loading screen or page loader, is an animation or message that covers the page while it loads and then fades away. Advanced Preloader lets you add one without writing code.
+
+= What you can do with it =
+
+* Show a branded loading screen with your own logo or image
+* Use a simple spinner, dual ring, bouncing dots, bars, pulse or progress bar loader in your brand colors
+* Show a short message, or a different line from a list each time
+* Choose which pages show it, and how often visitors see it
+
 = Key Features =
 
 * Built-in CSS Loaders (new):
@@ -105,6 +117,7 @@ Yes! Enable the "Random Line" display mode to show a different line from your te
 
 = 1.4.2 =
 * Tested with WordPress 7.2 and current PHP versions.
+* Tweak: clearer plugin name, tags and description on WordPress.org.
 
 = 1.4.1 =
 * New: optional newsletter sign-up from the plugin author on the Preloader settings screen. Nothing is sent unless you click Subscribe, and closing the card hides it for 30 days.
